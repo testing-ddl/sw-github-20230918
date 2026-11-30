@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_adam_advs",
+  "source_file": "prod/adam/ADVS.sas",
+  "source_blob_sha": "52884f891bd876350c27ead9e660a064490d6a69",
+  "source_commit": "88d0b62a11075b2d56a34b23335ecde3f493ca52",
+  "notes": "ADVS merge of ADSL and SDTM VS; mock DM and VS rows in autoexec; only the domino.sas %include line replaced by a comment"
+}

@@ -1,0 +1,7 @@
+{
+  "bundle": "t004_adam_adlb",
+  "source_file": "prod/adam/ADLB.sas",
+  "source_blob_sha": "6ed0f977b67a9bcef5b2a3c4530a54cadf57d8d0",
+  "source_commit": "88d0b62a11075b2d56a34b23335ecde3f493ca52",
+  "notes": "ADLB merge of ADSL and SDTM LB; mock DM and LB rows in autoexec; only the domino.sas %include line replaced by a comment"
+}

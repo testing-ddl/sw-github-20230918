@@ -1,0 +1,7 @@
+{
+  "bundle": "t005_tfl_t_pop_age_groups",
+  "source_file": "prod/tfl/t_pop.sas",
+  "source_blob_sha": "0777c357556bb4e70d66138a289c95e65c61ff05",
+  "source_commit": "88d0b62a11075b2d56a34b23335ecde3f493ca52",
+  "notes": "Age-group counting section of t_pop.sas (data adsl_all through order_results); PDF/ODS/report section omitted; mock DM rows in autoexec; plus a proc print of order_results"
+}
