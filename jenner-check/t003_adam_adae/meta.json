@@ -1,0 +1,7 @@
+{
+  "bundle": "t003_adam_adae",
+  "source_file": "prod/adam/ADAE.sas",
+  "source_blob_sha": "7f12fd34e8b4ab4679bc5ac3ef0f35b6df3f2202",
+  "source_commit": "88d0b62a11075b2d56a34b23335ecde3f493ca52",
+  "notes": "ADAE derivation (merge, visit windows, sort, merge with EX); mock DM, AE, EX rows in autoexec; only the domino.sas %include line replaced by a comment"
+}

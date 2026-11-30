@@ -1,0 +1,99 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* the sdtm and adam libraries are created on first reference */
+5
+6          data sdtm.dm;
+7            length usubjid $12 actarm $22 sex $1;
+8            input usubjid $ actarm & $22. age sex $;
+9            datalines;
+29         ;
+30         run;
+NOTE: DATA SDTM.DM
+
+NOTE: a library was created by implicit reference at ./sdtm.
+NOTE: Processing inline DATALINES (19 lines)
+
+NOTE: The data set SDTM.DM has 19 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+31
+32         /* ADaM subject-level input that the upstream ADSL program produces */
+33         data adam.adsl;
+34           set sdtm.dm;
+35         run;
+NOTE: DATA ADAM.ADSL
+
+NOTE: a library was created by implicit reference at ./adam.
+
+NOTE: There were 19 observations read from the data set SDTM.DM.
+NOTE: The data set ADAM.ADSL has 19 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+36
+37         data sdtm.vs;
+38           length usubjid $12 vstestcd $8;
+39           input usubjid $ vstestcd $ vsstresn visitnum;
+40           datalines;
+49         ;
+50         run;
+NOTE: DATA SDTM.VS
+
+NOTE: Processing inline DATALINES (8 lines)
+
+NOTE: The data set SDTM.VS has 8 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+51
+52         /*****************************************************************************\
+53         *  ____                  _
+54         * |  _ \  ___  _ __ ___ (_)_ __   ___
+55         * | | | |/ _ \| '_ ` _ \| | '_ \ / _ \
+56         * | |_| | (_) | | | | | | | | | | (_) |
+57         * |____/ \___/|_| |_| |_|_|_| |_|\___/
+58         * ____________________________________________________________________________
+59         * Sponsor              : Domino
+60         * Study                : CDISC01
+61         * Program              : ADVS.sas
+62         * Purpose              : Create ADaM ADSL dummy dataset
+63         * ____________________________________________________________________________
+64         * DESCRIPTION
+65         *
+66         * Input files:  SDTM.VS
+67         *               ADaM.ADSL
+68         *
+69         * Output files: ADaM.ADVS
+70         *
+71         * Macros:       None
+72         *
+73         * Assumptions:
+74         *
+75         * ____________________________________________________________________________
+76         * PROGRAM HISTORY
+77         *  09MAY2023  | Megan Harries  | Original
+78         * ----------------------------------------------------------------------------
+79         \*****************************************************************************/
+80
+81         *********;
+82         ** Setup environment including libraries for this reporting effort;
+83         * (domino.sas environment setup is supplied by autoexec.sas in this bundle);
+84         *********;
+85
+86         data adam.advs;
+87         	merge adam.adsl sdtm.vs (in = v);
+88         		by usubjid;
+89         	if v;
+90         run;
+NOTE: DATA ADAM.ADVS
+
+
+NOTE: There were 19 observations read from the data set ADAM.ADSL.
+NOTE: There were 8 observations read from the data set SDTM.VS.
+NOTE: The data set ADAM.ADVS has 8 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds

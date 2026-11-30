@@ -1,0 +1,334 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* the sdtm and adam libraries are created on first reference */
+5
+6          data sdtm.dm;
+7            length usubjid $12 actarm $22 sex $1;
+8            input usubjid $ actarm & $22. age sex $;
+9            datalines;
+29         ;
+30         run;
+NOTE: DATA SDTM.DM
+
+NOTE: a library was created by implicit reference at ./sdtm.
+NOTE: Processing inline DATALINES (19 lines)
+
+NOTE: The data set SDTM.DM has 19 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+31
+32         /* ADaM subject-level input that the upstream ADSL program produces */
+33         data adam.adsl;
+34           set sdtm.dm;
+35         run;
+NOTE: DATA ADAM.ADSL
+
+NOTE: a library was created by implicit reference at ./adam.
+
+NOTE: There were 19 observations read from the data set SDTM.DM.
+NOTE: The data set ADAM.ADSL has 19 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+36
+37         ** adsl and include required variables for table;
+38         data adsl_all (rename = (actarm = trta));
+39         	length trtan agen sexn 8.;
+40         	set adam.adsl;
+41
+42         	if actarm = "Placebo" then trtan = 1;
+43         	else if actarm = "Xanomeline Low Dose" then trtan = 2;
+44         	else if actarm = "Xanomeline High Dose" then trtan = 3;
+45
+46         	if age < 60 then agen = 1;
+47         	else if 60 <= age < 65 then agen = 2;
+48         	else if 65 <= age < 70 then agen = 3;
+49         	else if 70 <= age < 75 then agen = 4;
+50         	else if 75 <= age < 80 then agen = 5;
+51         	else if 80 <= age then agen = 6;
+52
+53         	if sex = 'M' then sexn = 1;
+54         	if sex = 'F' then sexn = 2;
+55         run;
+NOTE: DATA WORK.ADSL_ALL
+
+
+NOTE: There were 19 observations read from the data set ADAM.ADSL.
+NOTE: The data set WORK.ADSL_ALL has 19 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+56
+57         ** observations in the population, and the parameters specified in SAP;
+58         data adsl (keep = usubjid trta trtan age agen sex sexn);
+59             set adsl_all(where = (trtan ne .));
+60         run;
+NOTE: DATA WORK.ADSL
+
+
+NOTE: There were 18 observations read from the data set WORK.ADSL_ALL.
+      WHERE trtan not = .;
+NOTE: The data set WORK.ADSL has 18 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+61
+62         ** create macro for counting number of placebo participants;
+63         proc sql noprint;
+64             select count(distinct usubjid)
+65             into :placebo_n
+66             from adsl(where = (trta = "Placebo"));
+67         quit;
+NOTE: PROC SQL 
+
+NOTE: PROC SQL statement used.
+68
+69         ** create macro for counting number of Xanomeline Low Dose participants;
+70         proc sql noprint;
+71             select count(distinct usubjid)
+72             into :low_dose_n
+73             from adsl(where = (trta = "Xanomeline Low Dose"));
+74         quit;
+NOTE: PROC SQL 
+
+NOTE: PROC SQL statement used.
+75
+76         ** create macro for counting number of Xanomeline High Dose participants;
+77         proc sql noprint;
+78             select count(distinct usubjid)
+79             into :high_dose_n
+80             from adsl(where = (trta = "Xanomeline High Dose"));
+81         quit;
+NOTE: PROC SQL 
+
+NOTE: PROC SQL statement used.
+82
+83         ** create macro for each variable results;
+84         ** calculate number of unique subjects with post-baseline results;
+85         proc sql;
+86             create table total_age as
+87             select trta, count(distinct usubjid) as count_age
+88             from adsl
+89             group by trta;
+90         quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.TOTAL_AGE created.
+NOTE: PROC SQL statement used.
+91
+92         ** calculate number of unique subjects for each age group;
+93         %macro age_data(agen = );
+94         	data age&agen.;
+95         	    set adsl;
+96         	    where agen = &agen.;
+97         	run;
+98
+99         	proc sql;
+100        	    create table total_age&agen. as
+101        	    select trta, count(distinct usubjid) as n&agen.
+102        	    from age&agen.
+103        	    group by trta;
+104        	quit;
+105        %mend age_data;
+106
+107        %age_data(agen = 1);
+NOTE: DATA WORK.AGE1
+
+
+NOTE: There were 3 observations read from the data set WORK.ADSL.
+      WHERE agen=1;
+NOTE: The data set WORK.AGE1 has 3 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SQL 
+
+NOTE: Table WORK.TOTAL_AGE1 created.
+NOTE: PROC SQL statement used.
+108        %age_data(agen = 2);
+NOTE: DATA WORK.AGE2
+
+
+NOTE: There were 3 observations read from the data set WORK.ADSL.
+      WHERE agen=2;
+NOTE: The data set WORK.AGE2 has 3 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SQL 
+
+NOTE: Table WORK.TOTAL_AGE2 created.
+NOTE: PROC SQL statement used.
+109        %age_data(agen = 3);
+NOTE: DATA WORK.AGE3
+
+
+NOTE: There were 3 observations read from the data set WORK.ADSL.
+      WHERE agen=3;
+NOTE: The data set WORK.AGE3 has 3 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SQL 
+
+NOTE: Table WORK.TOTAL_AGE3 created.
+NOTE: PROC SQL statement used.
+110        %age_data(agen = 4);
+NOTE: DATA WORK.AGE4
+
+
+NOTE: There were 3 observations read from the data set WORK.ADSL.
+      WHERE agen=4;
+NOTE: The data set WORK.AGE4 has 3 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SQL 
+
+NOTE: Table WORK.TOTAL_AGE4 created.
+NOTE: PROC SQL statement used.
+111        %age_data(agen = 5);
+NOTE: DATA WORK.AGE5
+
+
+NOTE: There were 3 observations read from the data set WORK.ADSL.
+      WHERE agen=5;
+NOTE: The data set WORK.AGE5 has 3 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SQL 
+
+NOTE: Table WORK.TOTAL_AGE5 created.
+NOTE: PROC SQL statement used.
+112        %age_data(agen = 6);
+NOTE: DATA WORK.AGE6
+
+
+NOTE: There were 3 observations read from the data set WORK.ADSL.
+      WHERE agen=6;
+NOTE: The data set WORK.AGE6 has 3 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SQL 
+
+NOTE: Table WORK.TOTAL_AGE6 created.
+NOTE: PROC SQL statement used.
+113
+114        ** merge the counts and calculate percentages;
+115        data results;
+116            merge total_age total_age1 total_age2 total_age3 total_age4 total_age5 total_age6;
+117            by trta;
+118        	if n1 ne . then p1 = cats("(", put(100*n1/count_age, 6.1), ")");
+119        	if n2 ne . then p2 = cats("(", put(100*n2/count_age, 6.1), ")");
+120        	if n3 ne . then p3 = cats("(", put(100*n3/count_age, 6.1), ")");
+121        	if n4 ne . then p4 = cats("(", put(100*n4/count_age, 6.1), ")");
+122        	if n5 ne . then p5 = cats("(", put(100*n5/count_age, 6.1), ")");
+123        	if n6 ne . then p6 = cats("(", put(100*n6/count_age, 6.1), ")");
+124        run;
+NOTE: DATA WORK.RESULTS
+
+
+NOTE: There were 3 observations read from the data set WORK.TOTAL_AGE.
+NOTE: There were 3 observations read from the data set WORK.TOTAL_AGE1.
+NOTE: There were 3 observations read from the data set WORK.TOTAL_AGE2.
+NOTE: There were 3 observations read from the data set WORK.TOTAL_AGE3.
+NOTE: There were 3 observations read from the data set WORK.TOTAL_AGE4.
+NOTE: There were 3 observations read from the data set WORK.TOTAL_AGE5.
+NOTE: There were 3 observations read from the data set WORK.TOTAL_AGE6.
+NOTE: The data set WORK.RESULTS has 3 observations and 14 variables.
+NOTE: DATA elapsed:
+  wall  0.01 seconds
+  cpu   0.02 seconds
+125
+126        ** concatenate results for any parameter data;
+127        data results_c;
+128            length results1 results2 results3 results4 results5 results6 $32;
+129            set results;
+130
+131            ** convert post baseline count to character;
+132            count_age_c = "";
+133
+134            ** if 100% then no decimal places;
+135            if p1 = "(100.0)" then p1 = "(100)";
+136        	if p2 = "(100.0)" then p2 = "(100)";
+137            if p3 = "(100.0)" then p3 = "(100)";
+138        	if p4 = "(100.0)" then p4 = "(100)";
+139            if p5 = "(100.0)" then p5 = "(100)";
+140        	if p6 = "(100.0)" then p6 = "(100)";
+141
+142
+143            ** if 0% then only n = 0 is displayed, no event or percentage;
+144        	** concatenate n and p;
+145            if p1 = " " then results1 = "0";
+146                else results1 = catx(" ", put(n1, 8.), p1);
+147            if p2 = " " then results2 = "0";
+148                else results2 = catx(" ", put(n2, 8.), p2);
+149            if p3 = " " then results3 = "0";
+150                else results3 = catx(" ", put(n3, 8.), p3);
+151            if p4 = " " then results4 = "0";
+152                else results4 = catx(" ", put(n4, 8.), p4);
+153            if p5 = " " then results5 = "0";
+154                else results5 = catx(" ", put(n5, 8.), p5);
+155            if p6 = " " then results6 = "0";
+156                else results6 = catx(" ", put(n6, 8.), p6);
+157        run;
+NOTE: DATA WORK.RESULTS_C
+
+
+NOTE: There were 3 observations read from the data set WORK.RESULTS.
+NOTE: The data set WORK.RESULTS_C has 3 observations and 21 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+158
+159        ** transpose any results dataset;
+160        options validvarname=v7;
+NOTE: Option VALIDVARNAME changed to V7.
+161        proc transpose data = results_c out = results_t name = agegroup;
+162            id trta;
+163            var count_age_c results1 results2 results3 results4 results5 results6;
+164        run;
+NOTE: PROC TRANSPOSE data=WORK.RESULTS_C
+
+NOTE: The data set WORK.RESULTS_T has 7 observations and 4 variables.
+165
+166
+167        ** add parameter identifier and order variable;
+168        data order_results(rename = (Xanomeline_Low_Dose = Low_Dose Xanomeline_High_Dose = High_Dose));
+169        	length order1 8. ageresults $50 stat $8;
+170            set results_t;
+171        	if agegroup = "count_age_c" then do;
+172        		order1 = 1;
+173        		ageresults = "";
+174        		stat = "";
+175        	end;
+176        	else do;
+177        		order1 = input(substr(agegroup, 8), 8.)+1;
+178        		stat = "n (%)";
+179        	end;
+180
+181        	if agegroup = "results1" then ageresults = "Less than 60 years old";
+182        	else if agegroup = "results2" then ageresults = "60 years old <= age < 65 years old";
+183        	else if agegroup = "results3" then ageresults = "65 years old <= age < 70 years old";
+184        	else if agegroup = "results4" then ageresults = "70 years old <= age < 75 years old";
+185        	else if agegroup = "results5" then ageresults = "75 years old <= age < 80 years old";
+186        	else if agegroup = "results6" then ageresults = "80 years and older";
+187        run;
+NOTE: DATA WORK.ORDER_RESULTS
+
+
+NOTE: There were 7 observations read from the data set WORK.RESULTS_T.
+NOTE: The data set WORK.ORDER_RESULTS has 7 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+188
+189        proc print data = order_results; run;
+NOTE: PROC PRINT data=WORK.ORDER_RESULTS
+
+NOTE: PROC PRINT completed: 7 observations printed, 7 variables

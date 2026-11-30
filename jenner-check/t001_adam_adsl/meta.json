@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_adam_adsl",
+  "source_file": "prod/adam/ADSL.sas",
+  "source_blob_sha": "6d1cac4dec4cbd1b7c93bd060be82b0f1eee6914",
+  "source_commit": "88d0b62a11075b2d56a34b23335ecde3f493ca52",
+  "notes": "ADSL derivation from SDTM DM; 19 mock DM rows in autoexec; only the domino.sas %include line replaced by a comment"
+}

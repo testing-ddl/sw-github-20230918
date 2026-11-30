@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-11-30T04:29:42.622545Z",
+  "_captured_run_id": "r_41cf1d9f9662480a8e0dd5f656daaba5",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set SDTM.DM has 19 observations and 4 variables.",
+    "NOTE: There were 19 observations read from the data set SDTM.DM.",
+    "NOTE: The data set ADAM.ADSL has 19 observations and 4 variables.",
+    "NOTE: There were 19 observations read from the data set ADAM.ADSL."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
